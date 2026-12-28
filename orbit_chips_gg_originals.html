@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ORBIT — Chips.gg Originals</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&family=Orbitron:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Orbitron', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            space: '#050814',
+            panel: '#0b1124',
+            panel2: '#101935',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --bg-navy: #050814;
+      --electric: #38bdf8;
+      --cyan: #22d3ee;
+      --violet: #a855f7;
+      --emerald: #10b981;
+      --crimson: #f43f5e;
+    }
+
+    html, body {
+      background-color: var(--bg-navy);
+      color: #e2e8f0;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .glass-panel {
+      background: linear-gradient(180deg, rgba(15, 23, 52, 0.88) 0%, rgba(8, 13, 30, 0.94) 100%);
+      border: 1px solid rgba(56, 189, 248, 0.18);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(14px);
+    }
+
+    .neon-border-cyan {
+      box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.45), 0 0 24px rgba(34, 211, 238, 0.22);
+    }
+
+    .neon-border-emerald {
+      box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.55), 0 0 28px rgba(16, 185, 129, 0.28);
+    }
+
+    .neon-border-crimson {
+      box-shadow: 0 0 0 1px rgba(244, 63, 94, 0.65), 0 0 32px rgba(244, 63, 94, 0.35);
+    }
+
+    .launch-btn {
+      background: linear-gradient(135deg, #0284c7 0%, #22d3ee 48%, #a855f7 100%);
+      background-size: 200% 200%;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, background-position 0.4s ease;
+    }
+    .launch-btn:hover:not(:disabled) {
+      background-position: 100% 0;
+      transform: translateY(-1px);
+      box-shadow: 0 0 30px rgba(34, 211, 238, 0.45), 0 0 50px rgba(168, 85, 247, 0.25);
+    }
+    .launch-btn:active:not(:disabled) {
+      transform: translateY(1px) scale(0.99);
+    }
+    .launch-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    @keyframes hullShake {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      15% { transform: translate(-7px, 3px) rotate(-3deg); }
+      30% { transform: translate(7px, -4px) rotate(3.5deg); }
+      45% { transform: translate(-6px, -3px) rotate(-2.5deg); }
+      60% { transform: translate(5px, 4px) rotate(2deg); }
+      75% { transform: translate(-3px, 1px) rotate(-1deg); }
+    }
+    .animate-hull-shake {
+      animation: hullShake 0.55s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    @keyframes markerPop {
+      0% { opacity: 0; transform: translateY(14px) scale(0.84); }
+      65% { opacity: 1; transform: translateY(-3px) scale(1.05); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-marker-pop {
+      animation: markerPop 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.65; }
+      50% { opacity: 1; }
+    }
+    .animate-pulse-glow {
+      animation: pulseGlow 2.2s ease-in-out infinite;
+    }
+
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(5, 8, 20, 0.6); }
+    ::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.3); border-radius: 999px; }
+  </style>
+</head>
+<body class="bg-space text-slate-100 antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
+  <!-- Top Ambient Glow -->
+  <div class="pointer-events-none fixed inset-0 overflow-hidden z-0">
+    <div class="absolute -top-32 left-1/4 w-96 h-96 rounded-full bg-cyan-500/10 blur-[120px]"></div>
+    <div class="absolute top-1/3 right-0 w-[28rem] h-[28rem] rounded-full bg-purple-600/10 blur-[140px]"></div>
+  </div>
+
+  <!-- App Shell -->
+  <div class="relative z-10 max-w-[1440px] mx-auto px-3 sm:px-5 py-3 sm:py-4 flex flex-col min-h-screen gap-3 sm:gap-4">
+    <!-- HEADER -->
+    <header class="glass-panel rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <!-- ORBIT SVG Emblem -->
+        <div class="relative w-10 h-10 rounded-xl bg-slate-950/90 border border-cyan-400/40 flex items-center justify-center shadow-[0_0_20px_rgba(34,211,238,0.2)]">
+          <svg viewBox="0 0 40 40" class="w-7 h-7" fill="none">
+            <ellipse cx="20" cy="20" rx="15" ry="6.5" transform="rotate(-24 20 20)" stroke="#22d3ee" stroke-width="1.8" stroke-dasharray="4 2" />
+            <circle cx="20" cy="20" r="6" fill="url(#orbitGrad)" />
+            <circle cx="32" cy="14" r="2.5" fill="#a855f7" />
+            <defs>
+              <linearGradient id="orbitGrad" x1="14" y1="14" x2="26" y2="26" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#38bdf8" />
+                <stop offset="1" stop-color="#a855f7" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-display text-lg sm:text-xl font-extrabold tracking-wider text-white">ORBIT</h1>
+            <span class="px-2 py-0.5 text-[10px] font-bold tracking-widest uppercase rounded-md bg-gradient-to-r from-cyan-500/20 to-violet-500/20 border border-cyan-400/40 text-cyan-300">
+              CHIPS.GG ORIGINALS
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-400 flex items-center gap-1.5">
+            <span class="inline-block w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+            Simulated Play-Money RNG (Not Provably Fair)
+          </p>
+        </div>
+      </div>
+
+      <!-- Right Controls: State Pill, Balance, Sound, Info -->
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+        <!-- Game State Indicator -->
+        <div id="state-badge" class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-950/80 border border-sky-400/30 text-xs font-mono tracking-wide text-sky-300">
+          <span id="state-dot" class="w-2 h-2 rounded-full bg-sky-400"></span>
+          <span id="state-text">READY FOR LAUNCH</span>
+        </div>
+
+        <!-- Balance Display -->
+        <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-950/90 border border-slate-700/80">
+          <div class="text-right">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Play Balance</div>
+            <div id="balance-display" class="font-mono text-sm sm:text-base font-bold text-emerald-400">1,000.00</div>
+          </div>
+          <button
+            id="refill-btn"
+            type="button"
+            title="Refill Play Balance to 1,000.00"
+            class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 transition"
+          >
+            +1K
+          </button>
+        </div>
+
+        <!-- Sound Toggle -->
+        <button
+          id="sound-toggle"
+          type="button"
+          aria-label="Toggle Sound"
+          class="p-2.5 rounded-xl bg-slate-950/90 hover:bg-slate-900 border border-slate-700/80 text-cyan-300 transition"
+        >
+          <svg id="sound-on-icon" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+          </svg>
+          <svg id="sound-off-icon" class="w-5 h-5 hidden text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+          </svg>
+        </button>
+
+        <!-- Game Info Modal Button -->
+        <button
+          id="info-btn"
+          type="button"
+          class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-950/90 hover:bg-slate-900 border border-cyan-400/30 text-xs font-semibold text-cyan-200 transition"
+        >
+          <svg class="w-4 h-4 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span>Info & Math</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN GRID -->
+    <main class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4 items-stretch">
+      <!-- LEFT CONTROL PANEL -->
+      <aside class="lg:col-span-4 xl:col-span-3 glass-panel rounded-2xl p-4 flex flex-col gap-4">
+        <!-- Mode Switcher: Manual / Auto -->
+        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-950/90 border border-slate-800">
+          <button id="mode-manual-btn" type="button" class="py-2 rounded-lg text-xs font-bold uppercase tracking-wider bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 transition">
+            Manual
+          </button>
+          <button id="mode-auto-btn" type="button" class="py-2 rounded-lg text-xs font-bold uppercase tracking-wider text-slate-400 hover:text-slate-200 transition">
+            Auto-Bet
+          </button>
+        </div>
+
+        <!-- Wager Input -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <label for="bet-input" class="font-semibold uppercase tracking-wider text-slate-300">Wager Amount</label>
+            <span class="font-mono text-slate-400">Min 1.00</span>
+          </div>
+          <div class="relative">
+            <input
+              id="bet-input"
+              type="number"
+              step="0.50"
+              min="1"
+              value="10"
+              class="w-full rounded-xl bg-slate-950/95 border border-slate-700/90 focus:border-cyan-400 focus:outline-none px-3.5 py-2.5 font-mono text-base font-bold text-white pr-16"
+            />
+            <span class="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-mono font-bold text-cyan-400">PLAY</span>
+          </div>
+          <div class="grid grid-cols-4 gap-1.5">
+            <button data-quick="min" type="button" class="quick-bet py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/70 text-[11px] font-mono font-bold text-slate-300 transition">MIN</button>
+            <button data-quick="half" type="button" class="quick-bet py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/70 text-[11px] font-mono font-bold text-slate-300 transition">1/2</button>
+            <button data-quick="double" type="button" class="quick-bet py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/70 text-[11px] font-mono font-bold text-slate-300 transition">2X</button>
+            <button data-quick="max" type="button" class="quick-bet py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/70 text-[11px] font-mono font-bold text-slate-300 transition">MAX</button>
+          </div>
+        </div>
+
+        <!-- Readings Count Selector (2 - 8) -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-semibold uppercase tracking-wider text-slate-300">Orbital Readings (N)</span>
+            <span id="win-prob-label" class="font-mono text-cyan-300">P = 0.83%</span>
+          </div>
+          <div id="readings-selector" class="grid grid-cols-7 gap-1">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Multiplier & Payout Telemetry -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="rounded-xl bg-slate-950/85 border border-cyan-500/25 p-3">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Multiplier</div>
+            <div id="multiplier-display" class="font-mono text-xl font-extrabold text-cyan-300 mt-0.5">116.40x</div>
+          </div>
+          <div class="rounded-xl bg-slate-950/85 border border-emerald-500/25 p-3">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Potential Payout</div>
+            <div id="payout-display" class="font-mono text-xl font-extrabold text-emerald-400 mt-0.5">1,164.00</div>
+          </div>
+        </div>
+
+        <!-- Auto-Bet Panel (Collapsible) -->
+        <div id="autobet-panel" class="hidden space-y-3 rounded-xl bg-slate-950/75 border border-violet-500/30 p-3">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-violet-300">Auto-Bet Configuration</span>
+            <span id="autobet-remaining" class="font-mono text-[11px] text-slate-400">Idle</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="auto-rounds" class="block text-[10px] uppercase text-slate-400 mb-1">Rounds</label>
+              <input id="auto-rounds" type="number" min="1" max="500" value="10" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-1.5 font-mono text-xs text-white" />
+            </div>
+            <div>
+              <label for="auto-speed" class="block text-[10px] uppercase text-slate-400 mb-1">Step Delay (ms)</label>
+              <select id="auto-speed" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-2 py-1.5 font-mono text-xs text-white">
+                <option value="520">Normal</option>
+                <option value="320">Fast</option>
+                <option value="820">Cinematic</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-[11px]">
+            <div>
+              <label for="on-win-action" class="block text-[10px] uppercase text-slate-400 mb-1">On Win</label>
+              <select id="on-win-action" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-2 py-1.5 text-slate-200">
+                <option value="reset">Reset Base Bet</option>
+                <option value="double">Increase 2x</option>
+              </select>
+            </div>
+            <div>
+              <label for="on-loss-action" class="block text-[10px] uppercase text-slate-400 mb-1">On Loss</label>
+              <select id="on-loss-action" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-2 py-1.5 text-slate-200">
+                <option value="keep">Keep Bet</option>
+                <option value="double">Increase 2x</option>
+                <option value="reset">Reset Base Bet</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Feedback / Validation Banner -->
+        <div id="validation-msg" class="hidden rounded-xl px-3 py-2 text-xs font-medium bg-rose-500/15 border border-rose-500/40 text-rose-300"></div>
+
+        <!-- Primary Action Button -->
+        <button
+          id="launch-btn"
+          type="button"
+          class="launch-btn w-full py-3.5 rounded-xl font-display text-sm sm:text-base font-extrabold tracking-widest uppercase text-slate-950 shadow-lg"
+        >
+          LAUNCH
+        </button>
+
+        <!-- Compact Recent Mission History -->
+        <div class="mt-auto pt-2 border-t border-slate-800/80">
+          <div class="flex items-center justify-between text-[10px] uppercase tracking-wider text-slate-400 mb-2">
+            <span>Recent Missions</span>
+            <span id="rtp-label" class="font-mono text-slate-500">RTP 97%</span>
+          </div>
+          <div id="history-strip" class="flex flex-wrap gap-1.5 min-h-[26px]">
+            <span class="text-[11px] text-slate-500 italic">No missions logged yet</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- MAIN GAME AREA -->
+      <section class="lg:col-span-8 xl:col-span-9 glass-panel rounded-2xl overflow-hidden flex flex-col relative min-h-[540px] lg:min-h-[640px]">
+        <!-- Top Telemetry Bar (Left-to-Right Sequential Strip) -->
+        <div class="relative z-20 px-3 sm:px-4 py-3 bg-slate-950/75 border-b border-cyan-500/20 backdrop-blur-md">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <div class="flex items-center gap-2 text-[11px] uppercase tracking-wider font-semibold text-slate-300">
+              <span class="text-cyan-400">◆</span>
+              <span>Sequential Telemetry (Strictly Ascending: r[i] &gt; r[i-1])</span>
+            </div>
+            <div class="flex items-center gap-2 text-[11px] font-mono">
+              <span class="text-slate-400">STATE:</span>
+              <span id="mobile-state-text" class="text-sky-300 font-bold">READY FOR LAUNCH</span>
+            </div>
+          </div>
+          <div id="telemetry-strip" class="grid gap-2" style="grid-template-columns: repeat(5, minmax(0, 1fr));">
+            <!-- Slots rendered dynamically -->
+          </div>
+        </div>
+
+        <!-- Orbital Canvas + Floating Holographic Markers + Spacecraft -->
+        <div class="relative flex-1 overflow-hidden bg-[#040712]">
+          <canvas id="orbit-canvas" class="absolute inset-0 w-full h-full block"></canvas>
+
+          <!-- Altitude Scale Lines (Left Edge) -->
+          <div class="pointer-events-none absolute left-2 sm:left-3 top-4 bottom-4 z-10 flex flex-col justify-between text-[10px] font-mono text-cyan-400/50 select-none">
+            <span>LEO 99</span>
+            <span>ALT 75</span>
+            <span>ALT 50</span>
+            <span>ALT 25</span>
+            <span>PAD 01</span>
+          </div>
+
+          <!-- Floating Holographic Altitude Markers Container -->
+          <div id="markers-layer" class="pointer-events-none absolute inset-x-10 sm:inset-x-16 top-5 bottom-24 z-10 flex flex-col-reverse justify-between items-center">
+            <!-- Markers injected dynamically -->
+          </div>
+
+          <!-- Spacecraft Assembly -->
+          <div id="craft-anchor" class="pointer-events-none absolute left-1/2 -translate-x-1/2 bottom-6 z-20 transition-all duration-500 ease-out" style="bottom: 8%;">
+            <div id="craft-hull" class="relative flex flex-col items-center">
+              <!-- Thruster Plume -->
+              <div id="thruster-plume" class="order-2 -mt-1 w-5 h-10 rounded-b-full bg-gradient-to-b from-cyan-300 via-sky-500 to-transparent blur-[1px] opacity-40 transition-all duration-300"></div>
+              <!-- Spacecraft SVG -->
+              <svg viewBox="0 0 84 104" class="order-1 w-16 sm:w-20 h-auto drop-shadow-[0_0_18px_rgba(34,211,238,0.45)]">
+                <!-- Left/Right Fins -->
+                <path d="M22 68 L6 90 L26 86 Z" fill="#0f172a" stroke="#38bdf8" stroke-width="2" />
+                <path d="M62 68 L78 90 L58 86 Z" fill="#0f172a" stroke="#38bdf8" stroke-width="2" />
+                <!-- Main Fuselage -->
+                <path d="M42 6 C56 26 62 50 60 82 L24 82 C22 50 28 26 42 6 Z" fill="url(#hullGrad)" stroke="#e2e8f0" stroke-width="1.8" />
+                <!-- Cockpit Canopy -->
+                <ellipse cx="42" cy="40" rx="9" ry="14" fill="#050814" stroke="#22d3ee" stroke-width="2.2" />
+                <ellipse cx="40" cy="36" rx="3.5" ry="6" fill="#67e8f9" opacity="0.65" />
+                <!-- Accent Stripes -->
+                <path d="M29 66 H55" stroke="#a855f7" stroke-width="3" stroke-linecap="round" />
+                <!-- Engine Nozzle -->
+                <rect x="33" y="82" width="18" height="8" rx="2" fill="#1e293b" stroke="#22d3ee" stroke-width="1.5" />
+                <defs>
+                  <linearGradient id="hullGrad" x1="24" y1="6" x2="60" y2="82" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#f8fafc" />
+                    <stop offset="55%" stop-color="#94a3b8" />
+                    <stop offset="100%" stop-color="#334155" />
+                  </linearGradient>
+                </defs>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Settlement Outcome Overlay -->
+          <div id="outcome-overlay" class="hidden absolute inset-0 z-30 flex items-center justify-center p-4 bg-slate-950/55 backdrop-blur-sm">
+            <div id="outcome-card" class="max-w-sm w-full rounded-2xl p-6 text-center glass-panel border">
+              <div id="outcome-tag" class="font-display text-xs tracking-[0.25em] uppercase mb-1"></div>
+              <h2 id="outcome-title" class="font-display text-2xl sm:text-3xl font-black tracking-wide mb-2"></h2>
+              <p id="outcome-desc" class="text-xs sm:text-sm text-slate-300 mb-4"></p>
+              <div id="outcome-payout" class="font-mono text-2xl font-extrabold mb-5"></div>
+              <button id="replay-btn" type="button" class="w-full py-2.5 rounded-xl font-display text-xs font-bold tracking-widest uppercase bg-cyan-400 hover:bg-cyan-300 text-slate-950 transition">
+                Next Mission
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- GAME INFO MODAL -->
+  <div id="info-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md">
+    <div class="glass-panel max-w-lg w-full rounded-2xl p-6 space-y-4 border border-cyan-400/30">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display text-lg font-bold text-white">ORBIT — Mission Briefing & Math</h3>
+        <button id="close-info-btn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">✕</button>
+      </div>
+      <div class="space-y-3 text-xs sm:text-sm text-slate-300 leading-relaxed">
+        <p><strong class="text-cyan-300">Core Mechanic:</strong> Choose <strong>N</strong> orbital readings (2 to 8) and a wager. When you press <strong>LAUNCH</strong>, unique values from <strong>1 to 99</strong> are sampled without replacement and revealed sequentially from <strong>LEFT TO RIGHT</strong>.</p>
+        <p><strong class="text-cyan-300">Strict Ascending Rule:</strong> Each reading must satisfy <code class="font-mono text-emerald-300">r[i] &gt; r[i-1]</code>. Any drop immediately triggers <strong>MISSION FAILED</strong> (0 payout). Completing all N readings in ascending order triggers <strong>MISSION ACCOMPLISHED</strong>.</p>
+        <div class="rounded-xl bg-slate-950/80 border border-slate-800 p-3 font-mono text-xs space-y-1">
+          <div class="text-slate-400">Exact Ascending Probability: P = 1 / N!</div>
+          <div class="text-cyan-300">RTP Factor: 97.00% (House Edge: 3.00%)</div>
+          <div class="text-emerald-300">Multiplier = N! × 0.97</div>
+        </div>
+        <div class="rounded-xl bg-amber-500/10 border border-amber-400/30 p-3 text-amber-200 text-xs">
+          <strong>RNG Disclaimer:</strong> This standalone version uses simulated play-money RNG (<code class="font-mono">crypto.getRandomValues</code> Fisher-Yates shuffle) and is <strong>NOT provably fair</strong>. It includes a modular <code class="font-mono">ProvablyFairAdapter</code> interface for future Chips.gg backend integration.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ORBIT — Modular Game Architecture
+     * 1. OrbitGameStates
+     * 2. ProvablyFairInterface & OrbitRngEngine
+     * 3. OrbitMathEngine
+     * 4. OrbitAudioEngine
+     * 5. OrbitRenderer
+     * 6. OrbitGameController
+     */
+
+    const OrbitGameStates = Object.freeze({
+      READY_FOR_LAUNCH: 'READY_FOR_LAUNCH',
+      LAUNCHING: 'LAUNCHING',
+      READING_REVEALED: 'READING_REVEALED',
+      ASCENDING: 'ASCENDING',
+      MISSION_FAILED: 'MISSION_FAILED',
+      MISSION_ACCOMPLISHED: 'MISSION_ACCOMPLISHED',
+    });
+
+    const STATE_LABELS = {
+      READY_FOR_LAUNCH: 'READY FOR LAUNCH',
+      LAUNCHING: 'LAUNCHING',
+      READING_REVEALED: 'READING REVEALED',
+      ASCENDING: 'ASCENDING',
+      MISSION_FAILED: 'MISSION FAILED',
+      MISSION_ACCOMPLISHED: 'MISSION ACCOMPLISHED',
+    };
+
+    /**
+     * Interface stub for future Chips.gg backend provably fair verification.
+     */
+    class ProvablyFairInterface {
+      async verifyRound(/* payload */) {
+        return { verified: false, mode: 'SIMULATED_LOCAL_PLAY_MONEY' };
+      }
+    }
+
+    /**
+     * Simulated local RNG engine using cryptographic Fisher-Yates sampling without replacement.
+     * Clearly NOT provably fair.
+     */
+    class OrbitRngEngine {
+      constructor(adapter = new ProvablyFairInterface()) {
+        this.adapter = adapter;
+        this.isProvablyFair = false;
+        this.label = 'SIMULATED_LOCAL_RNG (NOT PROVABLY FAIR)';
+      }
+
+      randomUint32() {
+        if (window.crypto && window.crypto.getRandomValues) {
+          const arr = new Uint32Array(1);
+          window.crypto.getRandomValues(arr);
+          return arr[0];
+        }
+        return Math.floor(Math.random() * 0xffffffff);
+      }
+
+      /**
+       * Samples `count` unique integers from [1..99] without replacement.
+       */
+      sampleReadings(count) {
+        const pool = [];
+        for (let i = 1; i <= 99; i++) pool.push(i);
+
+        for (let i = pool.length - 1; i > 0; i--) {
+          const j = this.randomUint32() % (i + 1);
+          const tmp = pool[i];
+          pool[i] = pool[j];
+          pool[j] = tmp;
+        }
+        return pool.slice(0, count);
+      }
+    }
+
+    /**
+     * Exact probability, factorial multiplier, and payout calculations.
+     */
+    class OrbitMathEngine {
+      constructor(rtp = 0.97) {
+        this.rtp = rtp;
+      }
+
+      factorial(n) {
+        let res = 1;
+        for (let i = 2; i <= n; i++) res *= i;
+        return res;
+      }
+
+      probability(n) {
+        return 1 / this.factorial(n);
+      }
+
+      multiplier(n) {
+        return Number((this.factorial(n) * this.rtp).toFixed(2));
+      }
+
+      potentialPayout(bet, n) {
+        return Number((bet * this.multiplier(n)).toFixed(2));
+      }
+
+      isStrictlyAscending(readings) {
+        for (let i = 1; i < readings.length; i++) {
+          if (!(readings[i] > readings[i - 1])) return false;
+        }
+        return true;
+      }
+    }
+
+    /**
+     * Lightweight Web Audio API synthesizer for space arcade SFX.
+     */
+    class OrbitAudioEngine {
+      constructor() {
+        this.enabled = true;
+        this.ctx = null;
+      }
+
+      ensureContext() {
+        if (!this.enabled) return null;
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+        return this.ctx;
+      }
+
+      playTone(freq, duration, type = 'sine', gainVal = 0.08, endFreq = null) {
+        const ctx = this.ensureContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (endFreq !== null) {
+          osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + duration);
+        }
+        gain.gain.setValueAtTime(gainVal, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration);
+      }
+
+      launch() {
+        this.playTone(140, 0.35, 'sawtooth', 0.07, 460);
+        this.playTone(220, 0.4, 'sine', 0.06, 680);
+      }
+
+      ascend(stepIndex) {
+        const base = 360 + stepIndex * 75;
+        this.playTone(base, 0.16, 'triangle', 0.09, base * 1.25);
+      }
+
+      fail() {
+        this.playTone(240, 0.45, 'sawtooth', 0.11, 58);
+      }
+
+      win() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+          setTimeout(() => this.playTone(f, 0.25, 'triangle', 0.09), idx * 85);
+        });
+      }
+    }
+
+    /**
+     * Canvas starfield, nebulae, warp streaks, particles, and DOM HUD/craft renderer.
+     */
+    class OrbitRenderer {
+      constructor(canvas) {
+        this.canvas = canvas;
+        this.ctx = canvas.getContext('2d');
+        this.stars = [];
+        this.particles = [];
+        this.warpSpeed = 1.0;
+        this.mode = 'idle'; // 'idle' | 'ascend' | 'fail' | 'win'
+        this.initStars();
+        this.resize();
+        window.addEventListener('resize', () => this.resize());
+        requestAnimationFrame(() => this.loop());
+      }
+
+      resize() {
+        const rect = this.canvas.parentElement.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        this.canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+        this.canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+        this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        this.width = rect.width;
+        this.height = rect.height;
+      }
+
+      initStars() {
+        this.stars = Array.from({ length: 130 }, () => ({
+          x: Math.random(),
+          y: Math.random(),
+          size: 0.7 + Math.random() * 2.1,
+          speed: 0.12 + Math.random() * 0.55,
+          hue: Math.random() > 0.75 ? '#22d3ee' : (Math.random() > 0.5 ? '#c4b5fd' : '#f8fafc'),
+        }));
+      }
+
+      spawnBurst(color, count = 38) {
+        const cx = this.width * 0.5;
+        const cy = this.height * 0.55;
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.3;
+          const speed = 1.8 + Math.random() * 6.2;
+          this.particles.push({
+            x: cx,
+            y: cy,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            life: 1,
+            decay: 0.016 + Math.random() * 0.022,
+            size: 2 + Math.random() * 3.5,
+            color,
+          });
+        }
+      }
+
+      setVisualMode(mode) {
+        this.mode = mode;
+        if (mode === 'ascend') this.warpSpeed = 3.6;
+        else if (mode === 'win') {
+          this.warpSpeed = 7.5;
+          this.spawnBurst('#10b981', 55);
+          this.spawnBurst('#22d3ee', 35);
+        } else if (mode === 'fail') {
+          this.warpSpeed = 0.25;
+          this.spawnBurst('#f43f5e', 60);
+        } else {
+          this.warpSpeed = 1.0;
+        }
+      }
+
+      loop() {
+        const ctx = this.ctx;
+        const w = this.width || 800;
+        const h = this.height || 500;
+
+        ctx.clearRect(0, 0, w, h);
+
+        // Deep space gradient + nebula washes
+        const grad = ctx.createLinearGradient(0, 0, 0, h);
+        grad.addColorStop(0, '#030612');
+        grad.addColorStop(0.55, '#070d22');
+        grad.addColorStop(1, '#0b132b');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+
+        const neb1 = ctx.createRadialGradient(w * 0.25, h * 0.28, 10, w * 0.25, h * 0.28, w * 0.42);
+        neb1.addColorStop(0, 'rgba(56, 189, 248, 0.11)');
+        neb1.addColorStop(1, 'rgba(56, 189, 248, 0)');
+        ctx.fillStyle = neb1;
+        ctx.fillRect(0, 0, w, h);
+
+        const neb2 = ctx.createRadialGradient(w * 0.8, h * 0.65, 10, w * 0.8, h * 0.65, w * 0.38);
+        neb2.addColorStop(0, 'rgba(168, 85, 247, 0.12)');
+        neb2.addColorStop(1, 'rgba(168, 85, 247, 0)');
+        ctx.fillStyle = neb2;
+        ctx.fillRect(0, 0, w, h);
+
+        // Distant planet
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(w * 0.84, h * 0.2, Math.min(w, h) * 0.065, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(34, 211, 238, 0.14)';
+        ctx.fill();
+        ctx.restore();
+
+        // Stars / Warp streaks
+        for (const s of this.stars) {
+          s.y += s.speed * this.warpSpeed * 0.008;
+          if (s.y > 1) {
+            s.y = 0;
+            s.x = Math.random();
+          }
+          const px = s.x * w;
+          const py = s.y * h;
+          ctx.fillStyle = s.hue;
+          ctx.globalAlpha = 0.45 + s.size * 0.2;
+          if (this.warpSpeed > 3) {
+            ctx.fillRect(px, py, Math.max(1, s.size * 0.7), Math.min(28, this.warpSpeed * 3.5));
+          } else {
+            ctx.beginPath();
+            ctx.arc(px, py, s.size, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        ctx.globalAlpha = 1;
+
+        // Burst particles
+        for (let i = this.particles.length - 1; i >= 0; i--) {
+          const p = this.particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.life -= p.decay;
+          if (p.life <= 0) {
+            this.particles.splice(i, 1);
+            continue;
+          }
+          ctx.globalAlpha = Math.max(0, p.life);
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        requestAnimationFrame(() => this.loop());
+      }
+    }
+
+    /**
+     * Main game controller managing state machine, validation, sequential reveal, and auto-bet.
+     */
+    class OrbitGameController {
+      constructor() {
+        this.rng = new OrbitRngEngine();
+        this.math = new OrbitMathEngine(0.97);
+        this.audio = new OrbitAudioEngine();
+        this.renderer = new OrbitRenderer(document.getElementById('orbit-canvas'));
+
+        this.balance = 1000.0;
+        this.readingsCount = 5;
+        this.state = OrbitGameStates.READY_FOR_LAUNCH;
+        this.isAutoMode = false;
+        this.autoRemaining = 0;
+        this.baseAutoBet = 10;
+        this.history = [];
+        this.roundTimer = null;
+
+        this.bindElements();
+        this.buildReadingsSelector();
+        this.bindEvents();
+        this.syncTelemetryStrip();
+        this.updateMathUI();
+        this.setState(OrbitGameStates.READY_FOR_LAUNCH);
+      }
+
+      bindElements() {
+        this.el = {
+          balance: document.getElementById('balance-display'),
+          refillBtn: document.getElementById('refill-btn'),
+          soundToggle: document.getElementById('sound-toggle'),
+          soundOn: document.getElementById('sound-on-icon'),
+          soundOff: document.getElementById('sound-off-icon'),
+          infoBtn: document.getElementById('info-btn'),
+          infoModal: document.getElementById('info-modal'),
+          closeInfoBtn: document.getElementById('close-info-btn'),
+          modeManual: document.getElementById('mode-manual-btn'),
+          modeAuto: document.getElementById('mode-auto-btn'),
+          autobetPanel: document.getElementById('autobet-panel'),
+          autobetRemaining: document.getElementById('autobet-remaining'),
+          autoRounds: document.getElementById('auto-rounds'),
+          autoSpeed: document.getElementById('auto-speed'),
+          onWin: document.getElementById('on-win-action'),
+          onLoss: document.getElementById('on-loss-action'),
+          betInput: document.getElementById('bet-input'),
+          readingsSelector: document.getElementById('readings-selector'),
+          winProbLabel: document.getElementById('win-prob-label'),
+          multiplierDisplay: document.getElementById('multiplier-display'),
+          payoutDisplay: document.getElementById('payout-display'),
+          validationMsg: document.getElementById('validation-msg'),
+          launchBtn: document.getElementById('launch-btn'),
+          historyStrip: document.getElementById('history-strip'),
+          stateText: document.getElementById('state-text'),
+          mobileStateText: document.getElementById('mobile-state-text'),
+          stateDot: document.getElementById('state-dot'),
+          telemetryStrip: document.getElementById('telemetry-strip'),
+          markersLayer: document.getElementById('markers-layer'),
+          craftAnchor: document.getElementById('craft-anchor'),
+          craftHull: document.getElementById('craft-hull'),
+          thrusterPlume: document.getElementById('thruster-plume'),
+          outcomeOverlay: document.getElementById('outcome-overlay'),
+          outcomeCard: document.getElementById('outcome-card'),
+          outcomeTag: document.getElementById('outcome-tag'),
+          outcomeTitle: document.getElementById('outcome-title'),
+          outcomeDesc: document.getElementById('outcome-desc'),
+          outcomePayout: document.getElementById('outcome-payout'),
+          replayBtn: document.getElementById('replay-btn'),
+        };
+      }
+
+      buildReadingsSelector() {
+        this.el.readingsSelector.innerHTML = '';
+        for (let n = 2; n <= 8; n++) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = String(n);
+          btn.dataset.n = String(n);
+          const active = n === this.readingsCount;
+          btn.className = `py-2 rounded-lg font-mono text-xs font-bold border transition ${
+            active
+              ? 'bg-cyan-500/25 border-cyan-400 text-cyan-200 shadow-[0_0_12px_rgba(34,211,238,0.25)]'
+              : 'bg-slate-900/90 border-slate-700/80 text-slate-400 hover:text-white'
+          }`;
+          btn.addEventListener('click', () => {
+            if (this.isRoundActive()) return;
+            this.readingsCount = n;
+            this.buildReadingsSelector();
+            this.syncTelemetryStrip();
+            this.updateMathUI();
+          });
+          this.el.readingsSelector.appendChild(btn);
+        }
+      }
+
+      bindEvents() {
+        this.el.betInput.addEventListener('input', () => this.updateMathUI());
+        document.querySelectorAll('.quick-bet').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (this.isRoundActive()) return;
+            const kind = btn.dataset.quick;
+            const current = parseFloat(this.el.betInput.value) || 0;
+            let next = current;
+            if (kind === 'min') next = 1;
+            else if (kind === 'half') next = Math.max(1, Number((current / 2).toFixed(2)));
+            else if (kind === 'double') next = Math.min(this.balance, Number((current * 2).toFixed(2)));
+            else if (kind === 'max') next = Math.max(1, Number(this.balance.toFixed(2)));
+            this.el.betInput.value = String(next);
+            this.updateMathUI();
+          });
+        });
+
+        this.el.refillBtn.addEventListener('click', () => {
+          this.balance = 1000.0;
+          this.updateBalanceUI();
+          this.clearError();
+        });
+
+        this.el.soundToggle.addEventListener('click', () => {
+          this.audio.enabled = !this.audio.enabled;
+          this.el.soundOn.classList.toggle('hidden', !this.audio.enabled);
+          this.el.soundOff.classList.toggle('hidden', this.audio.enabled);
+        });
+
+        this.el.infoBtn.addEventListener('click', () => this.el.infoModal.classList.remove('hidden'));
+        this.el.closeInfoBtn.addEventListener('click', () => this.el.infoModal.classList.add('hidden'));
+        this.el.infoModal.addEventListener('click', (e) => {
+          if (e.target === this.el.infoModal) this.el.infoModal.classList.add('hidden');
+        });
+
+        this.el.modeManual.addEventListener('click', () => this.setAutoMode(false));
+        this.el.modeAuto.addEventListener('click', () => this.setAutoMode(true));
+
+        this.el.launchBtn.addEventListener('click', () => {
+          if (this.autoRemaining > 0) {
+            this.stopAutoBet();
+            return;
+          }
+          if (this.isAutoMode) {
+            this.startAutoBet();
+          } else {
+            this.startSingleRound();
+          }
+        });
+
+        this.el.replayBtn.addEventListener('click', () => {
+          this.el.outcomeOverlay.classList.add('hidden');
+          this.resetStageForNextMission();
+        });
+      }
+
+      setAutoMode(auto) {
+        if (this.isRoundActive() || this.autoRemaining > 0) return;
+        this.isAutoMode = auto;
+        this.el.autobetPanel.classList.toggle('hidden', !auto);
+        this.el.modeManual.className = auto
+          ? 'py-2 rounded-lg text-xs font-bold uppercase tracking-wider text-slate-400 hover:text-slate-200 transition'
+          : 'py-2 rounded-lg text-xs font-bold uppercase tracking-wider bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 transition';
+        this.el.modeAuto.className = auto
+          ? 'py-2 rounded-lg text-xs font-bold uppercase tracking-wider bg-violet-500/25 text-violet-200 border border-violet-400/40 transition'
+          : 'py-2 rounded-lg text-xs font-bold uppercase tracking-wider text-slate-400 hover:text-slate-200 transition';
+        this.el.launchBtn.textContent = auto ? 'START AUTO-BET' : 'LAUNCH';
+      }
+
+      isRoundActive() {
+        return [
+          OrbitGameStates.LAUNCHING,
+          OrbitGameStates.READING_REVEALED,
+          OrbitGameStates.ASCENDING,
+        ].includes(this.state);
+      }
+
+      setState(nextState) {
+        this.state = nextState;
+        const label = STATE_LABELS[nextState] || nextState;
+        this.el.stateText.textContent = label;
+        this.el.mobileStateText.textContent = label;
+
+        const dotColor =
+          nextState === OrbitGameStates.MISSION_ACCOMPLISHED
+            ? 'bg-emerald-400'
+            : nextState === OrbitGameStates.MISSION_FAILED
+              ? 'bg-rose-500'
+              : nextState === OrbitGameStates.ASCENDING || nextState === OrbitGameStates.READING_REVEALED
+                ? 'bg-cyan-400'
+                : 'bg-sky-400';
+        this.el.stateDot.className = `w-2 h-2 rounded-full ${dotColor}`;
+      }
+
+      showError(msg) {
+        this.el.validationMsg.textContent = msg;
+        this.el.validationMsg.classList.remove('hidden');
+      }
+
+      clearError() {
+        this.el.validationMsg.classList.add('hidden');
+      }
+
+      validateBet() {
+        const bet = parseFloat(this.el.betInput.value);
+        if (Number.isNaN(bet) || bet < 1) {
+          this.showError('Minimum wager is 1.00 PLAY.');
+          return null;
+        }
+        if (bet > this.balance) {
+          this.showError('Insufficient play balance. Click +1K to refill.');
+          return null;
+        }
+        this.clearError();
+        return Number(bet.toFixed(2));
+      }
+
+      updateBalanceUI() {
+        this.el.balance.textContent = this.balance.toLocaleString(undefined, {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+        });
+      }
+
+      updateMathUI() {
+        const bet = Math.max(0, parseFloat(this.el.betInput.value) || 0);
+        const mult = this.math.multiplier(this.readingsCount);
+        const prob = this.math.probability(this.readingsCount) * 100;
+        const payout = this.math.potentialPayout(bet, this.readingsCount);
+        this.el.winProbLabel.textContent = `P = ${prob.toFixed(prob < 1 ? 2 : 1)}%`;
+        this.el.multiplierDisplay.textContent = `${mult.toFixed(2)}x`;
+        this.el.payoutDisplay.textContent = payout.toLocaleString(undefined, {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+        });
+      }
+
+      syncTelemetryStrip() {
+        this.el.telemetryStrip.style.gridTemplateColumns = `repeat(${this.readingsCount}, minmax(0, 1fr))`;
+        this.el.telemetryStrip.innerHTML = '';
+        for (let i = 0; i < this.readingsCount; i++) {
+          const slot = document.createElement('div');
+          slot.id = `slot-${i}`;
+          slot.className = 'rounded-xl bg-slate-900/90 border border-slate-700/80 px-2 py-2 text-center transition-all duration-300';
+          slot.innerHTML = `
+            <div class="text-[9px] font-mono uppercase text-slate-500">R${i + 1}</div>
+            <div class="font-mono text-sm sm:text-base font-extrabold text-slate-500">--</div>
+          `;
+          this.el.telemetryStrip.appendChild(slot);
+        }
+      }
+
+      resetStageForNextMission() {
+        this.syncTelemetryStrip();
+        this.el.markersLayer.innerHTML = '';
+        this.el.craftAnchor.style.bottom = '8%';
+        this.el.craftHull.classList.remove('animate-hull-shake');
+        this.el.thrusterPlume.className = 'order-2 -mt-1 w-5 h-10 rounded-b-full bg-gradient-to-b from-cyan-300 via-sky-500 to-transparent blur-[1px] opacity-40 transition-all duration-300';
+        this.renderer.setVisualMode('idle');
+        this.setState(OrbitGameStates.READY_FOR_LAUNCH);
+      }
+
+      startAutoBet() {
+        const bet = this.validateBet();
+        if (bet === null) return;
+        const rounds = Math.max(1, Math.min(500, parseInt(this.el.autoRounds.value, 10) || 10));
+        this.baseAutoBet = bet;
+        this.autoRemaining = rounds;
+        this.el.autobetRemaining.textContent = `${this.autoRemaining} left`;
+        this.el.launchBtn.textContent = 'STOP AUTO-BET';
+        this.startSingleRound();
+      }
+
+      stopAutoBet() {
+        this.autoRemaining = 0;
+        clearTimeout(this.roundTimer);
+        this.el.autobetRemaining.textContent = 'Stopped';
+        this.el.launchBtn.textContent = this.isAutoMode ? 'START AUTO-BET' : 'LAUNCH';
+      }
+
+      startSingleRound() {
+        const bet = this.validateBet();
+        if (bet === null) {
+          this.stopAutoBet();
+          return;
+        }
+
+        // Deduct wager & reset stage
+        this.balance = Number((this.balance - bet).toFixed(2));
+        this.updateBalanceUI();
+        this.el.outcomeOverlay.classList.add('hidden');
+        this.el.markersLayer.innerHTML = '';
+        this.syncTelemetryStrip();
+        this.el.craftHull.classList.remove('animate-hull-shake');
+        this.el.craftAnchor.style.bottom = '12%';
+        this.el.thrusterPlume.className = 'order-2 -mt-1 w-7 h-16 rounded-b-full bg-gradient-to-b from-cyan-200 via-sky-400 to-transparent blur-[1px] opacity-95 transition-all duration-300';
+
+        this.el.launchBtn.disabled = this.autoRemaining === 0;
+        this.setState(OrbitGameStates.LAUNCHING);
+        this.audio.launch();
+        this.renderer.setVisualMode('ascend');
+
+        const readings = this.rng.sampleReadings(this.readingsCount);
+        const stepDelay = this.isAutoMode ? (parseInt(this.el.autoSpeed.value, 10) || 520) : 680;
+
+        let index = 0;
+        const revealNext = () => {
+          const val = readings[index];
+          const prevVal = index > 0 ? readings[index - 1] : null;
+          const isValid = prevVal === null || val > prevVal;
+
+          this.setState(OrbitGameStates.READING_REVEALED);
+          this.renderReadingSlot(index, val, isValid);
+          this.renderAltitudeMarker(index, val, isValid);
+
+          if (!isValid) {
+            this.handleMissionFailed(bet, readings.slice(0, index + 1));
+            return;
+          }
+
+          this.setState(OrbitGameStates.ASCENDING);
+          this.audio.ascend(index);
+          const progressPct = 16 + ((index + 1) / this.readingsCount) * 66;
+          this.el.craftAnchor.style.bottom = `${progressPct}%`;
+
+          index += 1;
+          if (index < readings.length) {
+            this.roundTimer = setTimeout(revealNext, stepDelay);
+          } else {
+            this.roundTimer = setTimeout(() => {
+              this.handleMissionAccomplished(bet, readings);
+            }, Math.max(320, stepDelay * 0.65));
+          }
+        };
+
+        this.roundTimer = setTimeout(revealNext, Math.max(240, stepDelay * 0.55));
+      }
+
+      renderReadingSlot(index, val, isValid) {
+        const slot = document.getElementById(`slot-${index}`);
+        if (!slot) return;
+        slot.className = isValid
+          ? 'rounded-xl bg-emerald-500/15 border border-emerald-400/70 px-2 py-2 text-center neon-border-emerald animate-marker-pop'
+          : 'rounded-xl bg-rose-500/20 border border-rose-500 px-2 py-2 text-center neon-border-crimson animate-marker-pop';
+        slot.innerHTML = `
+          <div class="text-[9px] font-mono uppercase ${isValid ? 'text-emerald-300' : 'text-rose-300'}">R${index + 1}</div>
+          <div class="font-mono text-sm sm:text-base font-extrabold ${isValid ? 'text-emerald-300' : 'text-rose-400'}">${val}</div>
+        `;
+      }
+
+      renderAltitudeMarker(index, val, isValid) {
+        const marker = document.createElement('div');
+        marker.className = `animate-marker-pop flex items-center gap-3 px-4 py-1.5 rounded-full border backdrop-blur-md ${
+          isValid
+            ? 'bg-cyan-950/75 border-cyan-400/60 text-cyan-200 shadow-[0_0_20px_rgba(34,211,238,0.28)]'
+            : 'bg-rose-950/85 border-rose-500 text-rose-200 shadow-[0_0_24px_rgba(244,63,94,0.45)]'
+        }`;
+        marker.innerHTML = `
+          <span class="text-[10px] font-mono uppercase opacity-75">ALT ${index + 1}</span>
+          <span class="font-mono text-base font-extrabold">${val}</span>
+          <span class="text-[10px] font-bold uppercase">${isValid ? 'LOCKED' : 'DROP'}</span>
+        `;
+        this.el.markersLayer.appendChild(marker);
+      }
+
+      handleMissionFailed(bet, revealed) {
+        this.setState(OrbitGameStates.MISSION_FAILED);
+        this.audio.fail();
+        this.renderer.setVisualMode('fail');
+        this.el.craftHull.classList.add('animate-hull-shake');
+        this.el.thrusterPlume.className = 'order-2 -mt-1 w-4 h-6 rounded-b-full bg-gradient-to-b from-rose-500 to-transparent opacity-80';
+
+        this.pushHistory(false, 0);
+        this.afterRoundSettlement(false, bet, 0, `Reading ${revealed[revealed.length - 1]} broke strict ascending order.`);
+      }
+
+      handleMissionAccomplished(bet, readings) {
+        this.setState(OrbitGameStates.MISSION_ACCOMPLISHED);
+        this.audio.win();
+        this.renderer.setVisualMode('win');
+        this.el.craftAnchor.style.bottom = '86%';
+
+        const mult = this.math.multiplier(this.readingsCount);
+        const payout = Number((bet * mult).toFixed(2));
+        this.balance = Number((this.balance + payout).toFixed(2));
+        this.updateBalanceUI();
+
+        this.pushHistory(true, mult);
+        this.afterRoundSettlement(true, bet, payout, `All ${readings.length} readings ascended cleanly (${mult.toFixed(2)}x).`);
+      }
+
+      pushHistory(won, mult) {
+        this.history.unshift({ won, mult });
+        if (this.history.length > 10) this.history.pop();
+        this.el.historyStrip.innerHTML = this.history
+          .map((h) =>
+            h.won
+              ? `<span class="px-2 py-0.5 rounded-md font-mono text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35">${h.mult.toFixed(1)}x</span>`
+              : `<span class="px-2 py-0.5 rounded-md font-mono text-[11px] font-bold bg-rose-500/15 text-rose-300 border border-rose-500/35">FAIL</span>`
+          )
+          .join('');
+      }
+
+      afterRoundSettlement(won, bet, payout, desc) {
+        this.el.launchBtn.disabled = false;
+
+        if (this.autoRemaining > 0) {
+          this.autoRemaining -= 1;
+          this.el.autobetRemaining.textContent = `${this.autoRemaining} left`;
+
+          // Adjust bet according to auto-bet rule
+          let nextBet = parseFloat(this.el.betInput.value) || this.baseAutoBet;
+          if (won) {
+            nextBet = this.el.onWin.value === 'double' ? nextBet * 2 : this.baseAutoBet;
+          } else {
+            if (this.el.onLoss.value === 'double') nextBet = nextBet * 2;
+            else if (this.el.onLoss.value === 'reset') nextBet = this.baseAutoBet;
+          }
+          nextBet = Math.max(1, Math.min(this.balance, Number(nextBet.toFixed(2))));
+          this.el.betInput.value = String(nextBet);
+          this.updateMathUI();
+
+          if (this.autoRemaining > 0 && this.balance >= 1) {
+            this.roundTimer = setTimeout(() => this.startSingleRound(), 950);
+            return;
+          }
+          this.stopAutoBet();
+        }
+
+        // Show outcome overlay for manual rounds
+        this.el.outcomeCard.className = `max-w-sm w-full rounded-2xl p-6 text-center glass-panel border ${
+          won ? 'neon-border-emerald border-emerald-400/50' : 'neon-border-crimson border-rose-500/60'
+        }`;
+        this.el.outcomeTag.className = `font-display text-xs tracking-[0.25em] uppercase mb-1 ${won ? 'text-emerald-300' : 'text-rose-400'}`;
+        this.el.outcomeTag.textContent = won ? 'ORBIT LOCKED' : 'TELEMETRY BREACH';
+        this.el.outcomeTitle.className = `font-display text-2xl sm:text-3xl font-black tracking-wide mb-2 ${won ? 'text-emerald-300' : 'text-rose-400'}`;
+        this.el.outcomeTitle.textContent = won ? 'MISSION ACCOMPLISHED' : 'MISSION FAILED';
+        this.el.outcomeDesc.textContent = desc;
+        this.el.outcomePayout.className = `font-mono text-2xl font-extrabold mb-5 ${won ? 'text-emerald-400' : 'text-slate-500'}`;
+        this.el.outcomePayout.textContent = won ? `+${payout.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} PLAY` : '0.00 PLAY';
+        this.el.outcomeOverlay.classList.remove('hidden');
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      window.orbitGame = new OrbitGameController();
+    });
+  </script>
+</body>
+</html>
